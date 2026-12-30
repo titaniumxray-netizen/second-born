@@ -1,0 +1,17 @@
+{
+  "name": "second-born-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Second Born — Muse-inspired personal WhatsApp AI agent (Baileys + Gemini + Supabase + Next.js Vercel + Expo React Native).",
+  "scripts": {
+    "dev:agent": "npm --prefix apps/agent run dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "dev:mobile": "npm --prefix apps/mobile start",
+    "build:agent": "npm --prefix apps/agent run build",
+    "build:web": "npm --prefix apps/web run build",
+    "test:agent": "npm --prefix apps/agent test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+.next/
+dist/
+.expo/
+.env
+.env.local
+.env.*.local
+apps/agent/data/local_auth/
+apps/agent/data/local_state.json
+*.log
+.DS_Store

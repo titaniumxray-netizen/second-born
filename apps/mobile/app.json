@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Second Born",
+    "slug": "second-born",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#09090b",
+    "primaryColor": "#f4f4f5",
+    "android": {
+      "package": "com.secondborn.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#09090b"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.secondborn.app",
+      "supportsTablet": true
+    }
+  }
+}

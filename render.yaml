@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: second-born-agent
+    runtime: docker
+    plan: free
+    rootDir: apps/agent
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: HOST
+        value: 0.0.0.0
+      - key: WHATSAPP_MODE
+        value: baileys
+      - key: AI_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: GEMINI_FAST_MODEL
+        value: gemini-3.5-flash-lite
+      - key: DEFAULT_CONTACT_MODE
+        value: approve
+      - key: IGNORE_GROUPS
+        value: "true"
+      - key: SENTINEL_LLM_CHECK
+        value: "true"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: AGENT_API_SECRET
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false

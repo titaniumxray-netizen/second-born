@@ -1,0 +1,18 @@
+export const colors = {
+  bg: '#09090b',
+  rail: '#0f0f12',
+  surface: '#141417',
+  surfaceAlt: '#1a1a1f',
+  input: '#0c0c0e',
+  border: 'rgba(255,255,255,0.09)',
+  borderStrong: 'rgba(255,255,255,0.16)',
+  ink: '#f4f4f5',
+  secondary: '#a1a1aa',
+  muted: '#71717a',
+  emerald: '#10b981',
+  emeraldSoft: 'rgba(16,185,129,0.14)',
+  amber: '#f59e0b',
+  amberSoft: 'rgba(245,158,11,0.14)',
+  rose: '#f43f5e',
+  roseSoft: 'rgba(244,63,94,0.14)',
+};
