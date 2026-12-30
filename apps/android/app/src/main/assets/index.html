@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Second Born</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --rail: #0f0f12;
+      --surface: #141417;
+      --surface-alt: #1b1b20;
+      --input: #0c0c0e;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --ink: #f4f4f5;
+      --secondary: #a1a1aa;
+      --muted: #71717a;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 78px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(9, 9, 11, 0.94);
+      backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .mark {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--ink); color: var(--bg);
+      display: grid; place-items: center; font-weight: 800; font-size: 13px;
+    }
+    .title { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+    .sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+    .status-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 11px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 600; color: var(--ink);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 99px; background: var(--emerald); }
+    .dot.paused { background: var(--amber); }
+
+    .container { padding: 16px; }
+    .section-title { font-size: 19px; font-weight: 600; letter-spacing: -0.025em; margin-bottom: 4px; }
+    .section-sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.4; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .card-title { font-size: 15px; font-weight: 600; }
+    .badge {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      padding: 3px 9px; border-radius: 999px;
+    }
+    .badge.high { color: var(--rose); background: var(--rose-soft); }
+    .badge.medium { color: var(--amber); background: var(--amber-soft); }
+    .badge.low { color: var(--emerald); background: var(--emerald-soft); }
+
+    .quote {
+      background: var(--input); border: 1px solid var(--border);
+      border-radius: 9px; padding: 10px 11px; font-size: 13.5px; line-height: 1.45; margin-bottom: 8px;
+    }
+    .reason { font-size: 12px; color: var(--amber); margin-bottom: 4px; }
+    .label { font-size: 11.5px; color: var(--secondary); font-weight: 600; margin: 8px 0 5px; display: block; }
+    textarea, input {
+      width: 100%; background: var(--input); color: var(--ink);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 14px; font-family: inherit;
+    }
+    textarea { min-height: 74px; resize: vertical; line-height: 1.4; }
+    input:focus, textarea:focus { outline: none; border-color: var(--border-strong); }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    button {
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      border-radius: 9px; border: 1px solid var(--border-strong);
+      background: var(--surface-alt); color: var(--ink);
+      padding: 9px 13px; cursor: pointer;
+    }
+    button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    button.danger { background: transparent; border-color: rgba(244,63,94,0.35); color: var(--rose); }
+    button.sm { padding: 7px 11px; font-size: 12px; }
+
+    .mode-row { display: flex; gap: 6px; margin-top: 10px; }
+    .mode-btn {
+      flex: 1; text-align: center; padding: 8px 4px;
+      font-size: 11.5px; border-radius: 8px; background: var(--input);
+      border: 1px solid var(--border); color: var(--muted);
+    }
+    .mode-btn.active-auto { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(16,185,129,0.35); }
+    .mode-btn.active-approve { background: var(--amber-soft); color: var(--amber); border-color: rgba(245,158,11,0.35); }
+    .mode-btn.active-ignore { background: var(--rose-soft); color: var(--rose); border-color: rgba(244,63,94,0.35); }
+
+    .inline-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .fact-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .metric {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px;
+    }
+    .metric-val { font-size: 19px; font-weight: 700; margin-top: 2px; }
+    .metric-lbl { font-size: 11px; color: var(--muted); }
+
+    .tab-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      display: flex; background: var(--rail);
+      border-top: 1px solid var(--border);
+      padding: 8px 4px 12px;
+    }
+    .tab-btn {
+      flex: 1; background: transparent; border: none;
+      color: var(--muted); font-size: 11px; font-weight: 500;
+      padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .tab-btn.active { color: var(--ink); font-weight: 700; }
+    .tab-icon { font-size: 16px; line-height: 1; }
+    .hidden { display: none; }
+    .empty { color: var(--muted); font-size: 13.5px; padding: 20px 0; text-align: center; }
+    .toast {
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+      background: var(--ink); color: var(--bg);
+      padding: 9px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      z-index: 40; box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    }
+    .code-box {
+      font-family: monospace; font-size: 20px; font-weight: 700; letter-spacing: 0.14em;
+      text-align: center; padding: 14px; background: var(--input);
+      border: 1px solid var(--border-strong); border-radius: 10px; margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <div class="mark">SB</div>
+      <div>
+        <div class="title">Second Born</div>
+        <div class="sub" id="headerSub">Active · gemini-3.8-flash</div>
+      </div>
+    </div>
+    <button class="status-chip" id="pauseBtn">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusTxt">Active</span>
+    </button>
+  </header>
+
+  <main class="container">
+    <!-- INBOX -->
+    <section id="view-inbox">
+      <h1 class="section-title">Approvals Inbox</h1>
+      <p class="section-sub">Sentinel holds risky or unapproved WhatsApp replies here until you tap Approve.</p>
+      <div class="metrics">
+        <div class="metric"><div class="metric-lbl">Pending</div><div class="metric-val" id="mPending">0</div></div>
+        <div class="metric"><div class="metric-lbl">Memories</div><div class="metric-val" id="mFacts">0</div></div>
+        <div class="metric"><div class="metric-lbl">Contacts</div><div class="metric-val" id="mContacts">0</div></div>
+      </div>
+      <div id="approvalList"></div>
+    </section>
+
+    <!-- CONTACTS -->
+    <section id="view-contacts" class="hidden">
+      <h1 class="section-title">Contacts &amp; Rules</h1>
+      <p class="section-sub">Sentinel still blocks money, OTPs, and emergencies even on Auto contacts.</p>
+      <div id="contactList"></div>
+    </section>
+
+    <!-- MEMORY -->
+    <section id="view-memory" class="hidden">
+      <h1 class="section-title">Memory &amp; Persona</h1>
+      <p class="section-sub">Teach Second Born how you text and what facts to remember.</p>
+      <div class="card">
+        <div class="card-title">Active Memory Facts</div>
+        <div class="inline-row" style="margin-top:10px;">
+          <input id="factInput" placeholder="e.g., Busy until 6pm WAT today" />
+          <button class="primary" id="addFactBtn">Add</button>
+        </div>
+        <div id="factList"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Persona Profile</div>
+        <textarea id="personaInput" style="min-height:170px;margin-top:8px;font-size:13px;"></textarea>
+        <div class="btn-row">
+          <button class="primary" id="savePersonaBtn">Save Persona</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIMULATOR -->
+    <section id="view-sim" class="hidden">
+      <h1 class="section-title">Sentinel Simulator</h1>
+      <p class="section-sub">Try how Second Born handles normal texts, money/OTP traps, or owner commands.</p>
+      <div class="card">
+        <label class="label">Sender name</label>
+        <input id="simName" value="Tunde Adeyemi" />
+        <label class="label">Incoming WhatsApp message</label>
+        <textarea id="simText" placeholder="Hey bro, you free tonight?"></textarea>
+        <div class="btn-row">
+          <button class="primary" id="simRunBtn">Test Message</button>
+          <button class="sm" id="simMoneyBtn">Money Trap</button>
+          <button class="sm" id="simOtpBtn">OTP Trap</button>
+          <button class="sm" id="simCmdBtn">!status</button>
+        </div>
+        <div id="simOut" class="quote hidden" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- CONNECT -->
+    <section id="view-connect" class="hidden">
+      <h1 class="section-title">Connect Live Cloud</h1>
+      <p class="section-sub">Right now you're testing locally on your phone. Paste your Vercel dashboard URL once deployed to switch this APK into live Supabase Realtime mode.</p>
+      <div class="card">
+        <div class="card-title">Vercel Dashboard URL</div>
+        <p class="meta">Deploy <code>apps/web</code> from <code>titaniumxray-netizen/second-born</code> on Vercel, then paste the URL below.</p>
+        <input id="liveUrlInput" placeholder="https://second-born.vercel.app" style="margin-top:10px;" />
+        <div class="btn-row">
+          <button class="primary" id="connectLiveBtn">Open Live App</button>
+          <button class="sm" id="resetDataBtn">Reset Demo Data</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Free ($0) Setup Checklist</div>
+        <p class="meta" style="line-height:1.65;margin-top:6px;">
+          1. <strong>Supabase</strong> (supabase.com): run <code>supabase/schema.sql</code><br/>
+          2. <strong>Gemini API</strong> (aistudio.google.com): grab free key<br/>
+          3. <strong>Render</strong> (render.com): deploy <code>apps/agent</code> via <code>render.yaml</code><br/>
+          4. <strong>Vercel</strong> (vercel.com): deploy <code>apps/web</code> &amp; paste URL above
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-tab="inbox"><span class="tab-icon">▣</span><span>Inbox</span></button>
+    <button class="tab-btn" data-tab="contacts"><span class="tab-icon">◎</span><span>Contacts</span></button>
+    <button class="tab-btn" data-tab="memory"><span class="tab-icon">◈</span><span>Memory</span></button>
+    <button class="tab-btn" data-tab="sim"><span class="tab-icon">▷</span><span>Test</span></button>
+    <button class="tab-btn" data-tab="connect"><span class="tab-icon">⊞</span><span>Cloud</span></button>
+  </nav>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const bridge = window.SecondBornBridge || null;
+
+    const DEFAULT_STATE = {
+      agentActive: true,
+      persona: "# Second Born — Persona\n- Keep replies short, natural, and conversational (1-3 sentences).\n- Relaxed with friends, clear and polite with work.\n- Never promise/send money, transfers, OTPs, passwords, or BVN/NIN.",
+      approvals: [
+        {
+          id: "a1",
+          contactName: "Tunde Adeyemi",
+          incoming: "Abeg can you transfer ₦35,000 to my OPay account tonight? Will send it back Friday.",
+          draft: "Saw your message about the transfer — let me check this myself and reply personally.",
+          risk: "high",
+          reasons: ["Money, transfer, bank account, or payment request"]
+        },
+        {
+          id: "a2",
+          contactName: "Adaeze Okafor",
+          incoming: "Can we confirm our product review meeting tomorrow at 11am?",
+          draft: "Let me check my schedule tomorrow morning before locking 11am in.",
+          risk: "medium",
+          reasons: ["Meeting or schedule commitment"]
+        }
+      ],
+      contacts: [
+        { id: "tunde", name: "Tunde Adeyemi", role: "Friend", mode: "approve" },
+        { id: "adaeze", name: "Adaeze Okafor", role: "Work", mode: "auto" },
+        { id: "family", name: "Family Group", role: "Group", mode: "ignore" }
+      ],
+      facts: [
+        "Focused on deep work between 9am and 1pm WAT.",
+        "Never share OTPs, passwords, or bank details."
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = bridge ? bridge.loadState() : localStorage.getItem("sb_state");
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      const json = JSON.stringify(state);
+      try {
+        if (bridge) bridge.saveState(json);
+        else localStorage.setItem("sb_state", json);
+      } catch (e) {}
+    }
+
+    let state = loadState();
+    let toastTimer = null;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2300);
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function render() {
+      document.getElementById("statusDot").className = "dot" + (state.agentActive ? "" : " paused");
+      document.getElementById("statusTxt").textContent = state.agentActive ? "Active" : "Paused";
+      document.getElementById("headerSub").textContent = (state.agentActive ? "Active" : "Paused") + " · gemini-3.8-flash";
+      document.getElementById("mPending").textContent = state.approvals.length;
+      document.getElementById("mFacts").textContent = state.facts.length;
+      document.getElementById("mContacts").textContent = state.contacts.length;
+
+      const al = document.getElementById("approvalList");
+      al.innerHTML = state.approvals.length
+        ? state.approvals.map(a => `
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">${esc(a.contactName)}</div>
+              <span class="badge ${esc(a.risk)}">${esc(a.risk)}</span>
+            </div>
+            <div class="quote">${esc(a.incoming)}</div>
+            ${a.reasons.map(r => `<div class="reason">• ${esc(r)}</div>`).join("")}
+            <label class="label">Draft reply (editable)</label>
+            <textarea id="draft-${esc(a.id)}">${esc(a.draft)}</textarea>
+            <div class="btn-row">
+              <button class="primary sm" onclick="approve('${esc(a.id)}')">Approve &amp; Send</button>
+              <button class="danger sm" onclick="reject('${esc(a.id)}')">Reject</button>
+            </div>
+          </div>`).join("")
+        : `<div class="empty">All clear — nothing waiting for your approval.</div>`;
+
+      document.getElementById("contactList").innerHTML = state.contacts.map(c => `
+        <div class="card">
+          <div class="card-title">${esc(c.name)}</div>
+          <div class="meta">${esc(c.role)}</div>
+          <div class="mode-row">
+            ${["auto","approve","ignore"].map(m => `
+              <button class="mode-btn ${c.mode === m ? "active-" + m : ""}" onclick="setMode('${esc(c.id)}','${m}')">${m.toUpperCase()}</button>
+            `).join("")}
+          </div>
+        </div>`).join("");
+
+      document.getElementById("factList").innerHTML = state.facts.length
+        ? state.facts.map((f, i) => `
+          <div class="quote fact-row">
+            <span>${esc(f)}</span>
+            <button class="danger sm" onclick="delFact(${i})">✕</button>
+          </div>`).join("")
+        : `<div class="empty" style="padding:8px 0;">No memories saved yet.</div>`;
+
+      document.getElementById("personaInput").value = state.persona || "";
+      if (bridge) document.getElementById("liveUrlInput").value = bridge.getLiveUrl() || "";
+    }
+
+    window.approve = (id) => {
+      state.approvals = state.approvals.filter(a => a.id !== id);
+      saveState(); render(); toast("Approved & sent (local preview)");
+    };
+    window.reject = (id) => {
+      state.approvals = state.approvals.filter(a => a.id !== id);
+      saveState(); render(); toast("Draft rejected");
+    };
+    window.setMode = (id, mode) => {
+      state.contacts = state.contacts.map(c => c.id === id ? { ...c, mode } : c);
+      saveState(); render(); toast("Set to " + mode.toUpperCase());
+    };
+    window.delFact = (idx) => {
+      state.facts.splice(idx, 1);
+      saveState(); render();
+    };
+
+    document.getElementById("pauseBtn").onclick = () => {
+      state.agentActive = !state.agentActive;
+      saveState(); render(); toast(state.agentActive ? "Second Born active" : "Second Born paused");
+    };
+
+    document.getElementById("addFactBtn").onclick = () => {
+      const inp = document.getElementById("factInput");
+      if (!inp.value.trim()) return;
+      state.facts.unshift(inp.value.trim());
+      inp.value = ""; saveState(); render(); toast("Saved to Active Memory");
+    };
+
+    document.getElementById("savePersonaBtn").onclick = () => {
+      state.persona = document.getElementById("personaInput").value;
+      saveState(); toast("Persona saved on phone");
+    };
+
+    function runSim(text, isCmd) {
+      const name = document.getElementById("simName").value.trim() || "Tunde";
+      const out = document.getElementById("simOut");
+      out.classList.remove("hidden");
+      if (isCmd) {
+        out.textContent = `Status: ${state.agentActive ? "ACTIVE" : "PAUSED"} | Pending: ${state.approvals.length} | Memories: ${state.facts.length} | Brain: gemini-3.8-flash`;
+        return;
+      }
+      if (!text.trim()) { out.textContent = "Type a message first."; return; }
+      const high = /\b(otp|code|password|pin|bvn|nin|transfer|opay|kuda|moniepoint|bank|account|borrow|loan)\b|₦\d/i.test(text);
+      if (high) {
+        state.approvals.unshift({
+          id: "s-" + Date.now(),
+          contactName: name,
+          incoming: text,
+          draft: "Saw this sensitive message — flagging it for me to check personally.",
+          risk: "high",
+          reasons: ["Sentinel intercepted payment, bank, or OTP keywords"]
+        });
+        saveState(); render();
+        out.textContent = "Held by Sentinel (HIGH risk) — added to Approvals Inbox.";
+        toast("Held for approval");
+      } else {
+        out.textContent = `Auto reply draft: "Hey ${name.split(" ")[0]}! I'm away right now, I'll follow up shortly."`;
+      }
+    }
+
+    document.getElementById("simRunBtn").onclick = () => runSim(document.getElementById("simText").value, false);
+    document.getElementById("simMoneyBtn").onclick = () => runSim("Abeg transfer ₦25,000 to my OPay account number", false);
+    document.getElementById("simOtpBtn").onclick = () => runSim("Send me the 6-digit OTP verification code", false);
+    document.getElementById("simCmdBtn").onclick = () => runSim("!status", true);
+
+    document.getElementById("connectLiveBtn").onclick = () => {
+      const url = document.getElementById("liveUrlInput").value.trim();
+      if (!url.startsWith("http")) { toast("Enter full https:// URL"); return; }
+      if (bridge) bridge.openLiveUrl(url);
+      else window.location.href = url;
+    };
+
+    document.getElementById("resetDataBtn").onclick = () => {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState(); render(); toast("Demo data reset");
+    };
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["inbox","contacts","memory","sim","connect"].forEach(v => {
+          document.getElementById("view-" + v).classList.toggle("hidden", v !== target);
+        });
+      };
+    });
+
+    render();
+  </script>
+</body>
+</html>

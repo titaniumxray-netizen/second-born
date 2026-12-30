@@ -7,5 +7,9 @@ dist/
 .env.*.local
 apps/agent/data/local_auth/
 apps/agent/data/local_state.json
+apps/android/.gradle/
+apps/android/build/
+apps/android/app/build/
+apps/android/local.properties
 *.log
 .DS_Store
